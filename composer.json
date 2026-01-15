@@ -1,0 +1,13 @@
+{
+    "name": "mailtesting/smtp-mailer",
+    "description": "PHP project to send emails via SMTP",
+    "require": {
+        "phpmailer/phpmailer": "^6.9"
+    },
+    "autoload": {
+        "psr-4": {
+            "MailTesting\\": "src/"
+        }
+    }
+}
+
