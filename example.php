@@ -2,7 +2,7 @@
 /**
  * Example: How to send an email steps
  * 
- * This file demonstrates how to 1use the send_mail.php function
+ * This file demonstrates how to use the send_mail.php function 11
  */
 
 require_once 'send_mail.php';

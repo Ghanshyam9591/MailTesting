@@ -396,11 +396,148 @@ your-project/
 │   └── phpmailer/
 │       └── phpmailer/
 │           └── src/
+├── logs/                      ← Email logs (auto-created)
+│   └── mail_2025-01-15.log
+├── view_logs.php              ← Log viewer (optional)
 ├── contact.php
 ├── register.php
 ├── order.php
 └── index.php
 ```
+
+## 📊 Logging System
+
+The email system includes comprehensive logging functionality to track all email activities.
+
+### Log Features
+
+- **Automatic Logging**: All email attempts, successes, and failures are automatically logged
+- **Daily Log Files**: Logs are organized by date (e.g., `mail_2025-01-15.log`)
+- **Multiple Log Levels**: DEBUG, INFO, and ERROR levels
+- **Detailed Context**: Each log entry includes IP address, URI, timestamps, and context data
+- **Performance Tracking**: Execution time for each email send is recorded
+
+### Log Configuration
+
+In `send_mail.php`, you can configure logging:
+
+```php
+define('LOG_DIR', __DIR__ . '/logs');        // Log directory
+define('LOG_ENABLED', true);                  // Enable/disable logging
+define('LOG_LEVEL', 'INFO');                  // Log level: DEBUG, INFO, ERROR
+```
+
+### Log Levels
+
+- **DEBUG**: Detailed debugging information (SMTP communication, etc.)
+- **INFO**: General information (email attempts, successes)
+- **ERROR**: Error messages (failures, exceptions)
+
+### Viewing Logs
+
+#### Option 1: Web Interface
+
+Access the log viewer at: `http://localhost/your-project/view_logs.php`
+
+Features:
+- View logs by date
+- Filter by number of lines
+- Statistics (total entries, info logs, errors)
+- Color-coded log levels
+- Auto-refresh every 30 seconds
+
+#### Option 2: Direct File Access
+
+Logs are stored in: `logs/mail_YYYY-MM-DD.log`
+
+You can read them directly:
+```php
+<?php
+require_once 'send_mail.php';
+
+// Read last 100 log entries from today
+$logs = readLogs(date('Y-m-d'), 100);
+
+foreach ($logs as $log) {
+    echo $log . "<br>";
+}
+
+// Read logs from a specific date
+$logs = readLogs('2025-01-15', 50);
+?>
+```
+
+### Log Entry Format
+
+Each log entry includes:
+- Timestamp
+- Log level
+- Message
+- IP address
+- Request URI
+- Context data (JSON format)
+
+Example log entry:
+```
+[2025-01-15 14:30:25] [INFO ] Email sent successfully | IP: 192.168.1.1 | URI: /contact.php | Context: {"to":"user@example.com","subject":"Contact Form","execution_time_ms":245.67}
+```
+
+### Log Functions
+
+#### writeLog()
+Manually write a log entry:
+```php
+writeLog(LOG_INFO, "Custom log message", [
+    'custom_data' => 'value',
+    'another_field' => 123
+]);
+```
+
+#### readLogs()
+Read log entries:
+```php
+// Read last 100 entries from today
+$logs = readLogs();
+
+// Read last 50 entries from specific date
+$logs = readLogs('2025-01-15', 50);
+```
+
+### Log Analysis Example
+
+```php
+<?php
+require_once 'send_mail.php';
+
+// Analyze today's logs
+$logs = readLogs();
+$stats = [
+    'total' => 0,
+    'success' => 0,
+    'failed' => 0
+];
+
+foreach ($logs as $log) {
+    $stats['total']++;
+    if (strpos($log, 'successfully') !== false) {
+        $stats['success']++;
+    } elseif (strpos($log, '[ERROR]') !== false) {
+        $stats['failed']++;
+    }
+}
+
+echo "Total emails: " . $stats['total'] . "\n";
+echo "Successful: " . $stats['success'] . "\n";
+echo "Failed: " . $stats['failed'] . "\n";
+?>
+```
+
+### Security Note
+
+**Important**: The `view_logs.php` file should be protected in production:
+- Add authentication
+- Restrict access by IP
+- Or remove it entirely and access logs via file system only
 
 ## ✅ Testing
 
